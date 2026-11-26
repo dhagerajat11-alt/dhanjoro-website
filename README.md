@@ -1,10 +1,10 @@
-# VAYLORA AI website
+# DHANJORO website
 
 A dependency-free, responsive static website for an India-based AI automation agency. HTML, CSS, and vanilla JavaScript; no build step, third-party fonts, trackers, cookies, paid services, or backend.
 
 ## Preview
 
-From `/workspace/vaylora-website` (or your local checkout):
+From `/workspace/dhanjoro-website` (or your local checkout):
 
 ```sh
 python3 -m http.server 8000 --bind 0.0.0.0
@@ -20,7 +20,7 @@ Open port 8000 using your development environment's supported preview feature, o
 - `assets/config.js`: public contact settings. The supplied email is `dhagerajat11@gmail.com`; confirm you control it and can receive inquiries. Change `email` to your business inbox and `whatsapp` to your actual WhatsApp business number with country code, digits only (no plus sign or spaces). Edit `whatsappMessage` as desired. Blank or invalid settings retain honest “available soon” messages; they never create fake working links. Privacy email uses the same inbox, so ensure it handles privacy requests.
 - `assets/styles.css`: colors (CSS variables at the top), desktop/mobile layouts, and motion preferences.
 - `assets/main.js`: accessible mobile navigation, contact link activation, and current copyright year.
-- `assets/favicon.svg`: editable vector brand mark.
+- `assets/dhanjoro-favicon.svg`: editable vector brand mark.
 - `robots.txt`: basic crawler access. It is not access control.
 
 No contact form is present. Email opens the visitor's mail client; WhatsApp opens `wa.me`. Real message delivery depends on correctly configured, working accounts. Nothing is stored or submitted by this website. Contact details in JavaScript are public, never secret. With JavaScript disabled, all content and privacy text remain readable and contact availability messages remain visible; at mobile widths, use the footer section links.
@@ -28,25 +28,25 @@ No contact form is present. Email opens the visitor's mail client; WhatsApp open
 ## Required before publishing
 
 1. Confirm access to the supplied Gmail inbox and supply a WhatsApp Business number in `assets/config.js`. Test both links with real accounts. Do not publish “available soon” messages if you need live business inquiries.
-2. Operator details have been supplied: Rajat Dhananjay Dhage operates an Indian sole proprietorship trading as VAYLORA.AI, a Udyam-registered micro enterprise based in Nagpur, Maharashtra, India. Confirm any additional legally required business/contact disclosures. No registration, address, phone, client, or performance claims have been invented.
+2. Operator details have been supplied: Rajat Dhananjay Dhage operates an Indian sole proprietorship, a Udyam-registered micro enterprise based in Nagpur, Maharashtra, India. Confirm any additional legally required business/contact disclosures. No registration, address, phone, client, or performance claims have been invented.
 3. Have the Privacy Policy and Terms of Service reviewed and customized for actual practices and applicable Indian/other law: effective date, operator, privacy/grievance contact where applicable, hosting/email/messaging providers, lawful grounds, retention/deletion, rights handling, and international transfers. After review, remove the draft notice and the `noindex` meta tag. Do not leave unresolved draft text in the published policy.
 4. Confirm actual service scope and delivery capability. WhatsApp work may require Meta account approval, consent, templates, and platform compliance. This website does not guarantee onboarding or imply Meta partnership. Healthcare examples refer to administrative routing, not medical advice.
-5. Choose your host and connect a domain you control. `vaylora.ai` is the intended future domain; ownership and availability are not assumed. After the domain is active with HTTPS, add canonical links and `og:url` to each page using its real URL; create a sitemap and reference it in `robots.txt`. An optional real social preview image can then be added with an absolute `og:image` URL. No preview domain is hard-coded.
+5. The site uses `https://dhanjoro.com` in its canonical URLs and homepage social metadata. Confirm domain control, hosting, and HTTPS before going live. Create a sitemap for indexable pages once the domain is live and reference it in `robots.txt`.
 6. Recheck the deployed site on mobile/desktop, keyboard navigation, and actual contact links. Add consent/privacy handling before introducing any analytics, forms, or trackers.
 
 ## Deploy without a build
 
 Choose one static host; upload the repository's website files as-is, with `index.html` at the publish root.
 
-**Recommended: Cloudflare Pages Free**, because it supports a private GitHub source repository without making the source public. GitHub Pages for private repositories may require a paid GitHub plan; check your account before choosing it. A free `pages.dev` address is sufficient for a first launch; purchasing `vaylora.ai` is optional and separate.
+**Recommended: Cloudflare Pages Free**, because it supports a private GitHub source repository without making the source public. GitHub Pages for private repositories may require a paid GitHub plan; check your account before choosing it. A free `pages.dev` address can be used to check the site before connecting `dhanjoro.com`.
 
 When you explicitly decide to deploy (not performed by this review):
 
-1. Sign in to Cloudflare → Workers & Pages → create a Pages project → connect GitHub. Grant access only to `vaylora-website`.
+1. Sign in to Cloudflare → Workers & Pages → create a Pages project → connect GitHub. Grant access only to `dhanjoro-website`.
 2. Choose `preview` as the production branch if you want to keep `main` unchanged. Future pushes to this branch will then deploy automatically; do not connect it until launch blockers are resolved.
 3. Select framework **None**, leave the build command empty, and set build output directory to `.` (the repository root). No packages, secrets, or environment variables are needed.
 4. Deploy, confirm HTTPS, and test all three pages, mobile navigation, and mailto links on the resulting `pages.dev` address. The website becomes public even though its repository stays private.
-5. Later, connect a domain you control through Pages → Custom domains and follow the host's DNS instructions. Set canonical URLs, `og:url`, and a sitemap only after the final public URL is known. Do not imply ownership of `vaylora.ai` before confirming it.
+5. Connect `dhanjoro.com` through Pages → Custom domains once you confirm domain control, then follow the host's DNS instructions.
 
 A successful local preview does not mean anything has been pushed, deployed, or connected to a domain.
 
@@ -66,7 +66,7 @@ Validated with Chromium at 375px, 768px, and 1440px: no horizontal overflow, wor
 
 ## Business-readiness and Meta / WhatsApp checklist
 
-The existing website design displays **VAYLORA AI**; the legal pages identify the proprietor-supplied trading name **VAYLORA.AI** and operator Rajat Dhananjay Dhage. The business is an Indian sole proprietorship, Udyam-registered as a micro enterprise, based in Nagpur, Maharashtra, India. These supplied details have not been independently checked against a registration document and do not imply Meta verification or WhatsApp approval. No platform account, verification request, DNS record, or deployment was created during this review.
+The existing website design displays **DHANJORO**; the legal pages identify the operator, Rajat Dhananjay Dhage. The business is an Indian sole proprietorship, Udyam-registered as a micro enterprise, based in Nagpur, Maharashtra, India. These supplied details have not been independently checked against a registration document and do not imply Meta verification or WhatsApp approval. No platform account, verification request, DNS record, or deployment was created during this review.
 
 Before launch, supply or confirm:
 
@@ -88,7 +88,7 @@ On 2026-10-30, Chromium checks passed on home, privacy, and terms pages at 320px
 
 ## Remaining legal decisions — operator update
 
-The proprietor supplied the operator identity, sole-proprietorship trading name VAYLORA.AI, Udyam micro-enterprise status, Nagpur location, and contact email. Only these facts were added to the policy identity blocks; this is not approval of either policy. Both remain drafts with `noindex` and an explicitly pending effective date. **30 October 2026 has not been used as a publication/effective date**, because publication approval has not been supplied.
+The proprietor supplied the operator identity, Udyam micro-enterprise status, Nagpur location, and contact email. Only these facts were added to the policy identity blocks; this is not approval of either policy. Both remain drafts with `noindex` and an explicitly pending effective date. **30 October 2026 has not been used as a publication/effective date**, because publication approval has not been supplied.
 
 Before approving the policies, decide and document:
 
