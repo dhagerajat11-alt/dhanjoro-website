@@ -1,0 +1,38 @@
+'use strict';
+const toggle = document.querySelector('.menu-toggle');
+const navigation = document.querySelector('#navigation');
+function closeMenu() {
+  toggle?.setAttribute('aria-expanded', 'false');
+  navigation?.classList.remove('is-open');
+}
+toggle?.addEventListener('click', () => {
+  const open = toggle.getAttribute('aria-expanded') !== 'true';
+  toggle.setAttribute('aria-expanded', String(open));
+  navigation.classList.toggle('is-open', open);
+});
+navigation?.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { closeMenu(); toggle.focus(); } });
+window.matchMedia('(min-width: 761px)').addEventListener('change', closeMenu);
+const config = window.VAYLORA_CONFIG || {};
+const email = typeof config.email === 'string' ? config.email.trim() : '';
+const whatsapp = typeof config.whatsapp === 'string' ? config.whatsapp.trim() : '';
+const contacts = {
+  email: /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) ? `mailto:${email}` : '',
+  whatsapp: /^[1-9]\d{7,14}$/.test(whatsapp) ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(config.whatsappMessage || '')}` : ''
+};
+// Keep the navigation CTA label while using the central email configuration.
+if (contacts.email) {
+  document.querySelectorAll('[data-email-action]').forEach(link => {
+    link.href = contacts.email;
+  });
+}
+for (const [type, href] of Object.entries(contacts)) {
+  if (!href) continue;
+  document.querySelectorAll(`[data-contact="${type}"]`).forEach(link => {
+    link.href = href;
+    link.hidden = false;
+    if (type === 'email') link.firstChild.textContent = `${email} `;
+  });
+  document.querySelectorAll(`[data-placeholder="${type}"]`).forEach(element => { element.hidden = true; });
+}
+document.querySelectorAll('[data-year]').forEach(element => { element.textContent = new Date().getFullYear(); });
