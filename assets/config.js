@@ -2,7 +2,7 @@
    Set email to your verified inbox; whatsapp to country code + number, digits only.
    Leave blank to show honest availability messages instead of inactive links. */
 window.DHANJORO_CONFIG = Object.freeze({
-  email: 'dhagerajat11@gmail.com',
+  email: 'hello@dhanjoro.com',
   whatsapp: '',
   whatsappMessage: 'Hello DHANJORO, I would like to discuss automation for my business.'
 });

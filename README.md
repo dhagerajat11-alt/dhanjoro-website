@@ -17,7 +17,7 @@ Open port 8000 using your development environment's supported preview feature, o
 - `index.html`: main page content, navigation, services, industries, and agency description.
 - `terms.html`: editable website Terms of Service draft; review operator, effective date, law, and dispute handling before launch.
 - `privacy.html`: editable privacy policy **draft**, intentionally marked `noindex, follow` until reviewed.
-- `assets/config.js`: public contact settings. The supplied email is `dhagerajat11@gmail.com`; confirm you control it and can receive inquiries. Change `email` to your business inbox and `whatsapp` to your actual WhatsApp business number with country code, digits only (no plus sign or spaces). Edit `whatsappMessage` as desired. Blank or invalid settings retain honest “available soon” messages; they never create fake working links. Privacy email uses the same inbox, so ensure it handles privacy requests.
+- `assets/config.js`: public contact settings. The supplied email is `hello@dhanjoro.com`; confirm you control it and can receive inquiries. Change `email` to your business inbox and `whatsapp` to your actual WhatsApp business number with country code, digits only (no plus sign or spaces). Edit `whatsappMessage` as desired. Blank or invalid settings retain honest “available soon” messages; they never create fake working links. Privacy email uses the same inbox, so ensure it handles privacy requests.
 - `assets/styles.css`: colors (CSS variables at the top), desktop/mobile layouts, and motion preferences.
 - `assets/main.js`: accessible mobile navigation, contact link activation, and current copyright year.
 - `assets/dhanjoro-favicon.svg`: editable vector brand mark.
@@ -71,7 +71,7 @@ The existing website design displays **DHANJORO**; the legal pages identify the 
 Before launch, supply or confirm:
 
 - Any additional legally required postal address or business disclosures beyond the supplied city/state/country. No registration number or street address has been supplied or added. Decide whether a grievance contact is required; none has been appointed by this website. Match authentic supporting documents and account details in Meta; do not invent a registration to qualify.
-- Control of `dhagerajat11@gmail.com`, receipt of test messages, and whether this inbox will handle privacy requests. Link generation does not prove inbox ownership or email delivery.
+- Control of `hello@dhanjoro.com`, receipt of test messages, and whether this inbox will handle privacy requests. Link generation does not prove inbox ownership or email delivery.
 - A WhatsApp Business number you control, in international digits-only format, plus the account/integration approach. Until supplied, WhatsApp correctly remains an availability notice rather than a working contact button.
 - Hosting choice, actual public HTTPS URL/domain ownership, and completed legal review of both draft pages. Supply effective dates, actual providers (Gmail/Google is known; hosting and WhatsApp provider are not finalized), retention/deletion periods, lawful processing grounds, rights-request handling, applicable law, and dispute process. Remove draft notices and `noindex` only after review.
 - For messaging: documented purpose-specific opt-in, an opt-out and human escalation process, privacy disclosures, and appropriate contracts/access controls. Follow current WhatsApp messaging, template, and service-window rules where applicable; confirm current requirements in your Meta account before implementing. Do not upload client/customer data without authorization.
