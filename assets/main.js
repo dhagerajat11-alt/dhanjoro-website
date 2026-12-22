@@ -31,7 +31,8 @@ for (const [type, href] of Object.entries(contacts)) {
   document.querySelectorAll(`[data-contact="${type}"]`).forEach(link => {
     link.href = href;
     link.hidden = false;
-    if (type === 'email') link.firstChild.textContent = `${email} `;
+    // Keep the space before an arrow icon, but add none before punctuation.
+    if (type === 'email') link.firstChild.textContent = link.children.length ? `${email} ` : email;
   });
   document.querySelectorAll(`[data-placeholder="${type}"]`).forEach(element => { element.hidden = true; });
 }

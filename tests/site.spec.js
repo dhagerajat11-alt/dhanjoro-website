@@ -1,0 +1,126 @@
+const { test, expect } = require('@playwright/test');
+const { AxeBuilder } = require('@axe-core/playwright');
+
+const EMAIL = 'hello@dhanjoro.com';
+const pages = ['/', '/privacy', '/terms', '/no-such-page'];
+
+test.describe('hosting behaviour', () => {
+  test('existing URLs keep working', async ({ request }) => {
+    for (const path of ['/', '/index.html', '/privacy.html', '/privacy', '/terms.html', '/terms',
+      '/robots.txt', '/sitemap.xml', '/assets/config.js', '/assets/dhanjoro-favicon.svg']) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+  });
+
+  test('unknown URLs return a real 404 page', async ({ request }) => {
+    for (const path of ['/no-such-page', '/deep/missing/page']) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(404);
+      expect(await response.text()).toContain('Page not found');
+    }
+  });
+
+  test('project files are not public', async ({ request }) => {
+    for (const path of ['/README.md', '/scripts/validate.py', '/tests/package.json',
+      '/.github/workflows/checks.yml', '/.gitignore']) {
+      expect((await request.get(path)).status(), path).toBe(404);
+    }
+  });
+
+  test('security headers are sent', async ({ request }) => {
+    const headers = (await request.get('/')).headers();
+    expect(headers['content-security-policy']).toContain("default-src 'none'");
+    expect(headers['x-frame-options']).toBe('DENY');
+  });
+});
+
+for (const path of pages) {
+  for (const width of [320, 375, 480, 768, 1024, 1440]) {
+    test(`${path} at ${width}px: layout, readability, accessibility`, async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => {
+        // The browser logs the expected 404 status as an error.
+        if (message.type() === 'error' && !message.text().includes('status of 404')) errors.push(message.text());
+      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+
+      const layout = await page.evaluate(() => {
+        const visible = element => element.getClientRects().length > 0;
+        const text = [...document.body.querySelectorAll('*')].filter(element => visible(element)
+          && [...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          clipped: text.filter(element => {
+            const box = element.getBoundingClientRect();
+            return !element.closest('.skip-link') && (box.left < -1 || box.right > innerWidth + 1);
+          }).map(element => element.textContent.trim()),
+          small: text.filter(element => parseFloat(getComputedStyle(element).fontSize) < 12)
+            .map(element => element.textContent.trim()),
+        };
+      });
+      expect(layout).toEqual({ overflow: 0, clipped: [], small: [] });
+
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+      expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('mobile menu opens, navigates and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  const toggle = page.locator('.menu-toggle');
+  const navigation = page.locator('#navigation');
+  await expect(navigation).toBeHidden();
+  await toggle.click();
+  await expect(navigation).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  for (const link of await navigation.locator('a').all()) {
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  await page.keyboard.press('Escape');
+  await expect(navigation).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await navigation.getByText('Services').click();
+  await expect(page).toHaveURL(/#services$/);
+  await expect(navigation).toBeHidden();
+});
+
+test('contact links use the configured email; WhatsApp stays honest until set', async ({ page }) => {
+  for (const path of ['/', '/privacy', '/terms']) {
+    await page.goto(path);
+    const links = page.locator('[data-contact="email"], [data-email-action]');
+    expect(await links.count()).toBeGreaterThan(0);
+    for (const link of await links.all()) await expect(link).toHaveAttribute('href', `mailto:${EMAIL}`);
+  }
+  await expect(page.getByText(`email ${EMAIL}. This website`)).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('[data-contact="whatsapp"]')).toBeHidden();
+  await expect(page.locator('[data-placeholder="whatsapp"]')).toBeVisible();
+});
+
+test('a configured WhatsApp number activates the link', async ({ page }) => {
+  await page.route('**/assets/config.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: "window.DHANJORO_CONFIG = { email: 'test@example.com', whatsapp: '10000000000', whatsappMessage: 'Hi there' };",
+  }));
+  await page.goto('/');
+  await expect(page.locator('[data-contact="whatsapp"]')).toHaveAttribute('href', 'https://wa.me/10000000000?text=Hi%20there');
+  await expect(page.locator('[data-placeholder="whatsapp"]')).toBeHidden();
+  await expect(page.locator('[data-contact="email"]')).toHaveText('test@example.com');
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
+  test('navigation and email remain usable', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.menu-toggle')).toBeHidden();
+    await expect(page.locator('#navigation a').first()).toBeVisible();
+    await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', `mailto:${EMAIL}`);
+  });
+});
