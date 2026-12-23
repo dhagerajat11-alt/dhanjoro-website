@@ -2,12 +2,12 @@ const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 
 const EMAIL = 'hello@dhanjoro.com';
-const pages = ['/', '/solar-automation', '/privacy', '/terms', '/no-such-page'];
+const pages = ['/', '/interactive-demos', '/solar-automation', '/privacy', '/terms', '/no-such-page'];
 
 test.describe('hosting behaviour', () => {
   test('existing URLs keep working', async ({ request }) => {
     for (const path of ['/', '/index.html', '/privacy.html', '/privacy', '/terms.html', '/terms',
-      '/solar-automation.html', '/solar-automation',
+      '/interactive-demos.html', '/interactive-demos', '/solar-automation.html', '/solar-automation',
       '/robots.txt', '/sitemap.xml', '/assets/config.js', '/assets/dhanjoro-favicon.svg']) {
       expect((await request.get(path)).status(), path).toBe(200);
     }
@@ -93,7 +93,7 @@ test('mobile menu opens, navigates and closes with Escape', async ({ page }) => 
 });
 
 test('contact links use the configured email; WhatsApp stays honest until set', async ({ page }) => {
-  for (const path of ['/', '/solar-automation', '/privacy', '/terms']) {
+  for (const path of ['/', '/interactive-demos', '/solar-automation', '/privacy', '/terms']) {
     await page.goto(path);
     const links = page.locator('[data-contact="email"], [data-email-action]');
     expect(await links.count()).toBeGreaterThan(0);

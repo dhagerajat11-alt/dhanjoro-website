@@ -640,3 +640,7 @@
     padding: 18px 16px;
   }
 }
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

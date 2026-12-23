@@ -8,6 +8,8 @@ Static website for DHANJORO, an India-based AI automation agency: plain HTML, CS
 
 - `index.html`, `privacy.html`, `terms.html`, `404.html`: pages. The privacy policy and terms are **drafts** marked `noindex`.
 - `solar-automation.html`, `assets/solar.js`, `assets/solar.css`: solar page and its scripted simulations. They use sample data only and send or store nothing; keep the on-page disclaimer accurate if that changes. Routing rules are in `routeFor`.
+- `interactive-demos.html`, `assets/workflow-canvas.js`, `assets/workflow-canvas.css`: the demo hub and its reusable canvas.
+- `assets/workflows.js`: one data entry per industry demo. Add an entry here to add a demo; the format is documented at the top of the file, and tests check every entry. Also update the industry list on the page.
 - `assets/config.js`: public contact settings. `whatsapp` takes the country code and number, digits only. While it is blank, the site shows an availability message instead of a broken link. The email address is also written in the HTML for visitors without JavaScript, so change both.
 - `assets/styles.css`, `assets/main.js`: styles, mobile menu, contact links and copyright year.
 - `_headers`, `_redirects`: Cloudflare Pages response headers, and rules that keep project files off the public site.
@@ -26,7 +28,7 @@ This simple server ignores `_headers` and `_redirects`. The browser tests use Cl
 ## Checks
 
 ```sh
-node --check assets/config.js && node --check assets/main.js && node --check assets/solar.js
+for file in assets/*.js; do node --check "$file"; done
 python3 scripts/validate.py
 cd tests && npm ci && npx playwright install chromium && npm test
 ```

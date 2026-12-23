@@ -1095,3 +1095,17 @@ footer {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Keep the header on one line on tablets. */
+.header-inner nav a {
+  white-space: nowrap;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .header-inner nav {
+    gap: 18px;
+    font-size: 14px;
+  }
+  .nav-contact span {
+    margin-left: 6px;
+  }
+}

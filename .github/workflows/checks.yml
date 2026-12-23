@@ -20,7 +20,7 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - name: Check JavaScript syntax
-        run: node --check assets/config.js && node --check assets/main.js && node --check assets/solar.js
+        run: for file in assets/*.js; do node --check "$file" || exit 1; done
       - name: Validate site structure
         run: python3 scripts/validate.py
       - name: Install test tools
