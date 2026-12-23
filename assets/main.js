@@ -37,3 +37,14 @@ for (const [type, href] of Object.entries(contacts)) {
   document.querySelectorAll(`[data-placeholder="${type}"]`).forEach(element => { element.hidden = true; });
 }
 document.querySelectorAll('[data-year]').forEach(element => { element.textContent = new Date().getFullYear(); });
+// The hero animation only starts with JavaScript, so it can always be paused.
+const ecosystem = document.querySelector('[data-ecosystem]');
+if (ecosystem && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const pause = ecosystem.querySelector('.eco-toggle');
+  ecosystem.classList.add('is-animated');
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    const paused = ecosystem.classList.toggle('is-paused');
+    pause.textContent = paused ? 'Play animation' : 'Pause animation';
+  });
+}

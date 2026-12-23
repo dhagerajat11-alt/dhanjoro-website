@@ -7,10 +7,10 @@ const card = (page, id) => page.locator(`[data-step="${id}"]`);
 const position = (page, id) => card(page, id).evaluate(node => ({ x: node.offsetLeft, y: node.offsetTop }));
 const path = (page, index) => page.locator('.wf-link').nth(index).getAttribute('d');
 
-async function open(page, { motion = 'reduce', width = 1280 } = {}) {
+async function open(page, { motion = 'reduce', width = 1280, demo } = {}) {
   await page.setViewportSize({ width, height: 900 });
   await page.emulateMedia({ reducedMotion: motion });
-  await page.goto(PATH);
+  await page.goto(demo ? `${PATH}?demo=${demo}` : PATH);
 }
 async function runToEnd(page) {
   await page.getByRole('button', { name: 'Run simulation' }).click();
@@ -19,7 +19,8 @@ async function runToEnd(page) {
 // Every arrow must start and end on the border of the cards it joins.
 async function expectLinksAttached(page) {
   const gaps = await page.evaluate(() => {
-    const [workflow] = Object.values(window.DHANJORO_WORKFLOWS);
+    const title = document.querySelector('[data-wf="title"]').textContent;
+    const workflow = Object.values(window.DHANJORO_WORKFLOWS).find(item => item.title === title);
     const plane = document.querySelector('.wf-plane');
     const origin = { x: plane.getBoundingClientRect().x + plane.clientLeft, y: plane.getBoundingClientRect().y + plane.clientTop };
     return [...document.querySelectorAll('.wf-link')].flatMap((link, index) => [0, link.getTotalLength()].map((at, end) => {
@@ -105,25 +106,42 @@ test('cards move with the keyboard and with the move buttons', async ({ page }) 
   await expectLinksAttached(page);
 });
 
-const outcomes = {
-  'Homeowner, ready for a survey': { booking: 'done', followup: 'skipped', dashboard: 'done', callback: 'unused' },
-  'Homeowner who moves the visit': { booking: 'done', followup: 'unused', dashboard: 'done', callback: 'unused' },
-  'Business that needs a callback': { callback: 'person', booking: 'unused', dashboard: 'done' },
-};
-for (const [scenario, statuses] of Object.entries(outcomes)) {
-  test(`run: ${scenario}`, async ({ page }) => {
-    await open(page);
+const outcomes = [
+  ['solar', 'Homeowner, ready for a survey', { booking: 'done', followup: 'skipped', dashboard: 'done', callback: 'unused' }],
+  ['solar', 'Homeowner who moves the visit', { booking: 'done', followup: 'unused', dashboard: 'done', callback: 'unused' }],
+  ['solar', 'Business that needs a callback', { callback: 'person', booking: 'unused', dashboard: 'done' }],
+  ['healthcare', 'Patient books and attends', { booking: 'done', reminder: 'done', report: 'done', missed: 'unused', reception: 'unused' }],
+  ['healthcare', 'Patient needs another time', { reschedule: 'done', report: 'done', missed: 'unused' }],
+  ['healthcare', 'Patient misses the appointment', { missed: 'done', reception: 'person', report: 'done' }],
+  ['healthcare', 'Patient asks a medical question', { reception: 'person', booking: 'unused', reminder: 'unused' }],
+];
+for (const [demo, scenario, statuses] of outcomes) {
+  test(`run ${demo}: ${scenario}`, async ({ page }) => {
+    await open(page, { demo });
     const requests = [];
     page.on('request', request => requests.push(request.url()));
     await page.getByLabel('Sample customer').selectOption(scenario);
     await runToEnd(page);
     for (const [id, status] of Object.entries(statuses)) await expect(card(page, id)).toHaveAttribute('data-status', status);
-    const steps = await page.evaluate(name => window.DHANJORO_WORKFLOWS.solar.scenarios.find(s => s.name === name).run.length, scenario);
-    await expect(page.locator('.wf-log p')).toHaveCount(steps + 2);
+    const steps = await page.evaluate(([id, name]) => window.DHANJORO_WORKFLOWS[id].scenarios.find(s => s.name === name).run.length, [demo, scenario]);
+    await expect(page.locator('.wf-log p')).toHaveCount(steps + 3);
+    await expect(page.locator('.wf-log .is-outcome')).toContainText('Business outcome');
     await expect(page.locator('.wf-log p').last()).toContainText('No real messages');
     expect(requests).toEqual([]);
   });
 }
+
+test('healthcare is labelled as a concept throughout', async ({ page }) => {
+  await open(page, { demo: 'healthcare' });
+  await expect(page.locator('.wf-toolbar .badge')).toHaveText('Conceptual simulation');
+  await expect(page.locator('[data-wf="note"]')).toContainText('no medical advice');
+  for (const step of await page.locator('.wf-card').all()) {
+    await step.click();
+    await expect(page.locator('.wf-details .badge')).toHaveText('Concept only');
+  }
+  await page.getByRole('button', { name: 'Solar', exact: true }).click();
+  await expect(page.locator('.wf-toolbar .badge')).toHaveText('Simulation');
+});
 
 test('the run is animated and arrows follow a card dragged during it', async ({ page }) => {
   await open(page, { motion: 'no-preference' });
@@ -151,9 +169,9 @@ test('Reset during a run stops it cleanly', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Run simulation' })).toBeEnabled();
 });
 
-for (const width of [320, 768, 960, 1024, 1160, 1440]) {
-  test(`canvas at ${width}px: no overlaps, arrows attached, accessible after a run`, async ({ page }) => {
-    await open(page, { width });
+for (const [demo, width] of ['solar', 'healthcare'].flatMap(id => [320, 768, 960, 1024, 1160, 1440].map(size => [id, size]))) {
+  test(`${demo} canvas at ${width}px: no overlaps, arrows attached, accessible after a run`, async ({ page }) => {
+    await open(page, { width, demo });
     const overlaps = await page.evaluate(() => {
       const boxes = [...document.querySelectorAll('.wf-card')].map(node => node.getBoundingClientRect());
       return boxes.flatMap((a, i) => boxes.slice(i + 1).filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
@@ -208,12 +226,12 @@ test('another industry works from data alone', async ({ page }) => {
     await route.fulfill({
       response,
       body: `${await response.text()}
-        window.DHANJORO_WORKFLOWS.calls = { name: 'Test calls', title: 'Test call flow',
+        window.DHANJORO_WORKFLOWS.calls = { name: 'Test calls', title: 'Test call flow', label: 'Test', note: 'Test', measure: ['Test'],
           steps: [
             { id: 'a', title: 'Incoming call', kind: 'call', stage: 'concept', wide: [0, 0], tall: [0, 0], about: 'Test' },
             { id: 'b', title: 'Transfer', kind: 'person', stage: 'concept', wide: [1, 1], tall: [1, 1], about: 'Test' }],
           links: [['a', 'b']],
-          scenarios: [{ id: 's', name: 'Test caller', run: [{ step: 'a', log: 'Call' }, { step: 'b', log: 'Transferred', result: 'person' }] }] };`,
+          scenarios: [{ id: 's', name: 'Test caller', outcome: 'Test', run: [{ step: 'a', log: 'Call' }, { step: 'b', log: 'Transferred', result: 'person' }] }] };`,
     });
   });
   await open(page);
@@ -234,14 +252,15 @@ test('the demo hub is labelled, multi-industry and linked from the navigation', 
   }
   await expect(page.locator('.wf-notice')).toContainText('This is a simulation');
   await expect(page.locator('.wf-toolbar .badge')).toHaveText('Simulation');
-  await expect(page.locator('.demo-list h3')).toHaveText([/^Solar\s+Simulation available$/, /^Healthcare\s+Planned$/, /^Automotive\s+Planned$/, /^Real estate\s+Planned$/, /^AI calling\s+Planned$/]);
+  await expect(page.locator('.demo-list h3')).toHaveText([/^Solar\s+Simulation available$/, /^Healthcare\s+Conceptual simulation$/, /^Automotive\s+Planned$/, /^Real estate\s+Planned$/, /^AI calling\s+Planned$/]);
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('a written summary replaces the canvas', async ({ page }) => {
     await page.goto(PATH);
-    await expect(page.locator('.wf-fallback')).toBeVisible();
+    await expect(page.locator('.wf-fallback')).toHaveCount(2);
+    await expect(page.locator('.wf-fallback').first()).toBeVisible();
     await expect(page.locator('.wf-app')).toBeHidden();
   });
 });

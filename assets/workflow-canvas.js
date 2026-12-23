@@ -214,6 +214,7 @@
         if (result !== 'skipped') visited.add(item.step);
       }
       for (const card of cards.values()) if (card.button.dataset.status === 'ready') setStatus(card, 'unused');
+      addLog(clock(), scenario.outcome, 'Business outcome', 'outcome');
       addLog(clock(), 'Simulation finished. No real messages, bookings or records were created.');
       progress.textContent = 'Simulation finished';
       runButton.disabled = false;
@@ -226,7 +227,7 @@
       const button = html('button', 'wf-card');
       button.type = 'button';
       button.dataset.step = step.id;
-      if (step.stage !== 'prototype') button.classList.add('is-tentative');
+      if (step.stage === 'unverified') button.classList.add('is-tentative');
       button.setAttribute('aria-describedby', 'wf-help');
       const top = html('span', 'wf-card-top');
       const image = svg('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false' });
@@ -273,6 +274,9 @@
     function load(id) {
       workflow = workflows[id];
       find('title').textContent = workflow.title;
+      find('label').textContent = workflow.label;
+      find('note').textContent = workflow.note;
+      find('measure').replaceChildren(...workflow.measure.map(item => html('li', '', item)));
       plane.setAttribute('aria-label', `Simulated workflow: ${workflow.title}`);
       lines = svg('svg', { class: 'wf-lines', 'aria-hidden': 'true', focusable: 'false' });
       const defs = svg('defs', {});
@@ -285,7 +289,7 @@
       cards = new Map(workflow.steps.map(step => [step.id, createCard(step)]));
       links = workflow.links.map(([from, to]) => {
         const path = svg('path', { class: 'wf-link' });
-        if (cards.get(to).step.stage !== 'prototype') path.classList.add('is-tentative');
+        if (cards.get(to).step.stage === 'unverified') path.classList.add('is-tentative');
         lines.append(path);
         return { from, to, path };
       });
@@ -310,12 +314,15 @@
 
     const picker = find('picker');
     const ids = Object.keys(workflows);
+    // Links can open a demo directly, for example ?demo=healthcare
+    const wanted = new URLSearchParams(window.location.search).get('demo');
+    const first = ids.includes(wanted) ? wanted : ids[0];
     if (ids.length > 1) {
       picker.hidden = false;
       for (const id of ids) {
         const button = html('button', '', workflows[id].name);
         button.type = 'button';
-        button.setAttribute('aria-pressed', String(id === ids[0]));
+        button.setAttribute('aria-pressed', String(id === first));
         button.addEventListener('click', () => {
           for (const other of picker.children) other.setAttribute('aria-pressed', String(other === button));
           load(id);
@@ -333,7 +340,7 @@
     for (const button of root.querySelectorAll('[data-move]')) {
       button.addEventListener('click', () => nudge(selected, ...button.dataset.move.split(',').map(Number)));
     }
-    load(ids[0]);
+    load(first);
     // Also runs when text size changes, so arrows always meet the cards.
     new ResizeObserver(() => (updateLayout() ? applyLayout() : drawAll())).observe(plane);
   }

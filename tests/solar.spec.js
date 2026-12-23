@@ -135,7 +135,7 @@ test.describe('without JavaScript', () => {
 
 test('homepage links to the solar page, and search engines can index it', async ({ page, request }) => {
   await page.goto('/');
-  await page.locator('.industry-link').click();
+  await page.locator('.industry-link').first().click();
   await expect(page).toHaveURL(/\/solar-automation$/);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());

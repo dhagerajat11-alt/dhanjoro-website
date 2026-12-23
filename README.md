@@ -10,6 +10,7 @@ Static website for DHANJORO, an India-based AI automation agency: plain HTML, CS
 - `solar-automation.html`, `assets/solar.js`, `assets/solar.css`: solar page and its scripted simulations. They use sample data only and send or store nothing; keep the on-page disclaimer accurate if that changes. Routing rules are in `routeFor`.
 - `interactive-demos.html`, `assets/workflow-canvas.js`, `assets/workflow-canvas.css`: the demo hub and its reusable canvas.
 - `assets/workflows.js`: one data entry per industry demo. Add an entry here to add a demo; the format is documented at the top of the file, and tests check every entry. Also update the industry list on the page.
+- `assets/planner.js`: the homepage Automation Planner. Its rules mark each capability as demonstrated or needing testing; keep them true.
 - `assets/config.js`: public contact settings. `whatsapp` takes the country code and number, digits only. While it is blank, the site shows an availability message instead of a broken link. The email address is also written in the HTML for visitors without JavaScript, so change both.
 - `assets/styles.css`, `assets/main.js`: styles, mobile menu, contact links and copyright year.
 - `_headers`, `_redirects`: Cloudflare Pages response headers, and rules that keep project files off the public site.
