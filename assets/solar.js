@@ -36,7 +36,7 @@
       };
       const message = (who, text) => {
         const bubble = element('p', `sim-message is-${who}`);
-        const names = { bot: 'Assistant', customer: 'You, as the customer' };
+        const names = { bot: 'Simulated assistant', customer: 'You, as the customer' };
         bubble.append(element('span', 'sim-sender', names[who]), text);
         add(bubble);
       };

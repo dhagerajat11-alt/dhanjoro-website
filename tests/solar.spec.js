@@ -141,3 +141,21 @@ test('homepage links to the solar page, and search engines can index it', async 
   JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(await (await request.get('/sitemap.xml')).text()).toContain('https://dhanjoro.com/solar-automation<');
 });
+
+test('every demo is labelled a simulation and untested features are marked optional', async ({ page }) => {
+  await open(page);
+  for (const [index, tab] of ['Qualify an inquiry', 'Book a survey', 'Follow up a quote'].entries()) {
+    const button = page.getByRole('tab', { name: tab });
+    await expect(button).toContainText(`Simulation ${index + 1}`);
+    await button.click();
+    const sim = page.getByRole('tabpanel');
+    await expect(sim.locator('.badge').first()).toHaveText(`Simulation ${index + 1} of 3`);
+    await expect(sim.locator('.sim-bar')).toContainText('Simulation. No messages are sent.');
+    await expect(sim.locator('.sim-live')).toContainText('optional integration');
+    await expect(sim.locator('.badge.is-optional')).toHaveCount(index === 0 ? 0 : 1);
+  }
+  const optional = page.locator('.offer-grid > div').filter({ hasText: 'Optional integrations' });
+  for (const feature of ['Live inquiry assistant', 'CRM connection', 'Survey scheduling', 'Quote follow-up']) {
+    await expect(optional.getByRole('heading', { name: feature })).toBeVisible();
+  }
+});

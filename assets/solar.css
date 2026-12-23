@@ -467,9 +467,72 @@
   border-color: #2d4053;
 }
 
-/* Scope and questions */
+/* Simulation and optional-integration labels */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sim-intro .badges {
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.badge.is-optional {
+  background: #ffe9b8;
+  color: #5c3900;
+}
+.split-grid .badge {
+  margin-left: 6px;
+}
+.tab-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.sim-live {
+  max-width: 760px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sim-live strong {
+  color: var(--text);
+}
+
+/* Offer and questions */
 .scope {
   padding-top: 0;
+}
+.offer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 75px;
+}
+.offer-grid h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.offer-intro {
+  min-height: 3.4em;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.scope-list h4 {
+  font-size: 17px;
+  font-weight: 550;
+  margin: 0 0 3px;
 }
 .scope-list > div {
   display: block;
@@ -533,8 +596,15 @@
 }
 @media (max-width: 560px) {
   .leak-grid,
-  .split-grid {
+  .split-grid,
+  .offer-grid {
     grid-template-columns: 1fr;
+  }
+  .offer-grid {
+    gap: 40px;
+  }
+  .offer-intro {
+    min-height: 0;
   }
   .leak-grid {
     gap: 26px;
