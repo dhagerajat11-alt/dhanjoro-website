@@ -171,12 +171,13 @@ test('resizing between layouts keeps arrows attached and moved cards in place', 
   await card(page, 'reply').focus();
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
   const moved = await position(page, 'reply');
-  await page.setViewportSize({ width: 375, height: 800   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.locator('[data-layout="wide"]')).toHaveCount(1);
-  await expect.poll(() => position(page, 'reply')).toEqual(moved);
-});
+  await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.locator('[data-layout="tall"]')).toHaveCount(1);
   await page.waitForTimeout(100);
+  await expectLinksAttached(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('[data-layout="wide"]')).toHaveCount(1);
+  await expect.poll(() => position(page, 'reply')).toEqual(moved);
   await expectLinksAttached(page);
 });
 
