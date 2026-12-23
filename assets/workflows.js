@@ -13,6 +13,7 @@
               outcome says what the run means for the business, without numbers.
    label:     badge text. note: one line on what is and is not real.
    measure:   what a business could track. Never state results.
+   trunk, height: optional layout settings, used by planner.js.
    All people, times and messages must be invented sample data. */
 window.DHANJORO_WORKFLOWS = {
   solar: {

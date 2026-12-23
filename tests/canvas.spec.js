@@ -265,9 +265,9 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('the header stays on one line at every desktop and tablet width', async ({ page }) => {
+test('the header stays on one line at every width where its links are shown', async ({ page }) => {
   await page.goto(PATH);
-  for (const width of [761, 820, 1000, 1001, 1440]) {
+  for (const width of [1101, 1240, 1241, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const { brandRight, navLeft, heights } = await page.evaluate(() => ({
       brandRight: document.querySelector('.site-header .brand').getBoundingClientRect().right,

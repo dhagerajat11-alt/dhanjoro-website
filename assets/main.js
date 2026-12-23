@@ -12,13 +12,15 @@ toggle?.addEventListener('click', () => {
 });
 navigation?.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { closeMenu(); toggle.focus(); } });
-window.matchMedia('(min-width: 761px)').addEventListener('change', closeMenu);
+window.matchMedia('(min-width: 1101px)').addEventListener('change', closeMenu);
 const config = window.DHANJORO_CONFIG || {};
 const email = typeof config.email === 'string' ? config.email.trim() : '';
 const whatsapp = typeof config.whatsapp === 'string' ? config.whatsapp.trim() : '';
+const booking = typeof config.bookingUrl === 'string' ? config.bookingUrl.trim() : '';
 const contacts = {
   email: /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) ? `mailto:${email}` : '',
-  whatsapp: /^[1-9]\d{7,14}$/.test(whatsapp) ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(config.whatsappMessage || '')}` : ''
+  whatsapp: /^[1-9]\d{7,14}$/.test(whatsapp) ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(config.whatsappMessage || '')}` : '',
+  booking: /^https:\/\/[^\s/]+\.[^\s]+$/.test(booking) ? booking : ''
 };
 // Keep the navigation CTA label while using the central email configuration.
 if (contacts.email) {

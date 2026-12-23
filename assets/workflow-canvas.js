@@ -1,7 +1,8 @@
 'use strict';
 /* Reusable workflow canvas. Draws any definition from workflows.js inside an
-   element with [data-workflow-canvas]. Runs in the browser only: no network
-   requests and no storage. */
+   element with [data-workflow-canvas]. Other scripts can use
+   DHANJORO_CANVAS.mount(root, workflows), then update(workflow) on the result.
+   Runs in the browser only: no network requests and no storage. */
 (() => {
   const SVG = 'http://www.w3.org/2000/svg';
   const EDGE = 12; // clear space inside the canvas border, in pixels
@@ -14,6 +15,9 @@
     check: ['Rules', 'M3 5l2 2 3-3M3 13l2 2 3-3M11 6h6M11 14h6'],
     data: ['Data', 'M3 4h14v12H3ZM3 8h14M3 12h14M8 4v12'],
     branch: ['Decision', 'M4 10h4l4-5h4M8 10l4 5h4'],
+    web: ['Trigger', 'M3 4h14v12H3ZM3 8h14M6 6h.01'],
+    phone: ['Trigger', 'M5 3l3 1 1 4-2 1a9 9 0 0 0 4 4l1-2 4 1 1 3c-6 5-17-6-12-12Z'],
+    email: ['Trigger', 'M3 5h14v10H3ZM3 6l7 5 7-5'],
     person: ['Your team', 'M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 17c0-3 3-5 6-5s6 2 6 5'],
     calendar: ['Calendar', 'M3 5h14v12H3ZM3 9h14M7 3v4M13 3v4'],
     view: ['View', 'M3 17V3M3 17h14M7 14v-4M11 14V6M15 14V9'],
@@ -48,7 +52,9 @@
   const clamp = value => Math.min(1, Math.max(0, value));
 
   function mount(root, workflows) {
-    const find = name => root.querySelector(`[data-wf="${name}"]`);
+    // Every part except the plane is optional. A missing part gets a stand-in that is never shown.
+    const spare = {};
+    const find = name => root.querySelector(`[data-wf="${name}"]`) || (spare[name] ??= html('div'));
     const plane = find('plane');
     const log = find('log');
     const details = find('details');
@@ -72,10 +78,30 @@
       card.button.style.left = `${card.left}px`;
       card.button.style.top = `${card.top}px`;
     }
+    // Narrow layouts with `trunk: true` join side cards to a line down the middle,
+    // so no arrow runs behind another card. Returns nothing if a card was dragged into the way.
+    function trunkPath(a, b) {
+      const middle = plane.clientWidth / 2;
+      const isSide = box => box.x + box.w < middle - 8 || box.x > middle + 8;
+      const inner = box => (box.x < middle ? box.x + box.w : box.x);
+      const [aMid, bMid] = [a.y + a.h / 2, b.y + b.h / 2];
+      if (isSide(a) && !isSide(b) && b.y > aMid + 20) {
+        return `M${inner(a)},${aMid}Q${middle},${aMid} ${middle},${aMid + 16}L${middle},${b.y}`;
+      }
+      if (!isSide(a) && isSide(b) && bMid > a.y + a.h + 20) {
+        return `M${middle},${a.y + a.h}L${middle},${bMid - 8}Q${middle},${bMid} ${inner(b)},${bMid}`;
+      }
+      return null;
+    }
     function drawLink(link) {
       const box = card => ({ x: card.left, y: card.top, w: card.button.offsetWidth, h: card.button.offsetHeight });
       const a = box(cards.get(link.from));
       const b = box(cards.get(link.to));
+      const trunk = workflow.trunk && layout === 'tall' && trunkPath(a, b);
+      if (trunk) {
+        link.path.setAttribute('d', trunk);
+        return;
+      }
       const dx = b.x + b.w / 2 - (a.x + a.w / 2);
       const dy = b.y + b.h / 2 - (a.y + a.h / 2);
       let start;
@@ -113,6 +139,7 @@
     }
     // Each layout keeps its own positions, so rotating a tablet and back loses nothing.
     function applyLayout() {
+      plane.style.height = workflow.height ? `${workflow.height[layout]}px` : '';
       for (const card of cards.values()) [card.x, card.y] = card.spots[layout];
       drawAll();
     }
@@ -186,7 +213,7 @@
     async function start() {
       clearRun();
       const current = run;
-      const scenario = workflow.scenarios.find(item => item.id === scenarioSelect.value);
+      const scenario = workflow.scenarios.find(item => item.id === scenarioSelect.value) || workflow.scenarios[0];
       const wait = time => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 120 : time));
       const visited = new Set();
       let seconds = 0;
@@ -271,12 +298,12 @@
       return card;
     }
 
-    function load(id) {
-      workflow = workflows[id];
+    function load(next) {
+      workflow = next;
       find('title').textContent = workflow.title;
-      find('label').textContent = workflow.label;
-      find('note').textContent = workflow.note;
-      find('measure').replaceChildren(...workflow.measure.map(item => html('li', '', item)));
+      if (workflow.label) find('label').textContent = workflow.label;
+      find('note').textContent = workflow.note || '';
+      find('measure').replaceChildren(...(workflow.measure || []).map(item => html('li', '', item)));
       plane.setAttribute('aria-label', `Simulated workflow: ${workflow.title}`);
       lines = svg('svg', { class: 'wf-lines', 'aria-hidden': 'true', focusable: 'false' });
       const defs = svg('defs', {});
@@ -308,7 +335,7 @@
       return changed;
     }
 
-    root.querySelector('[data-wf="fallback"]').hidden = true;
+    find('fallback').hidden = true;
     find('app').hidden = false;
     updateLayout();
 
@@ -325,7 +352,7 @@
         button.setAttribute('aria-pressed', String(id === first));
         button.addEventListener('click', () => {
           for (const other of picker.children) other.setAttribute('aria-pressed', String(other === button));
-          load(id);
+          load(workflows[id]);
         });
         picker.append(button);
       }
@@ -340,10 +367,22 @@
     for (const button of root.querySelectorAll('[data-move]')) {
       button.addEventListener('click', () => nudge(selected, ...button.dataset.move.split(',').map(Number)));
     }
-    load(first);
+    load(workflows[first]);
     // Also runs when text size changes, so arrows always meet the cards.
     new ResizeObserver(() => (updateLayout() ? applyLayout() : drawAll())).observe(plane);
+
+    // Swap in a changed workflow: new cards fade in and the selected card stays selected.
+    function update(next) {
+      const before = new Set(cards.keys());
+      const current = selected.step.id;
+      load(next);
+      for (const [id, card] of cards) if (!before.has(id)) card.button.classList.add('is-new');
+      if (cards.has(current)) select(cards.get(current));
+    }
+    return { update };
   }
+
+  window.DHANJORO_CANVAS = { mount };
 
   const root = document.querySelector('[data-workflow-canvas]');
   if (root && window.DHANJORO_WORKFLOWS) mount(root, window.DHANJORO_WORKFLOWS);
