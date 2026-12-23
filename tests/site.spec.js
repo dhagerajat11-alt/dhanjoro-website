@@ -125,3 +125,14 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', `mailto:${EMAIL}`);
   });
 });
+
+test('legal pages contain no drafting notes', async ({ page }) => {
+  for (const path of ['/privacy', '/terms']) {
+    await page.goto(path);
+    await expect(page.locator('main')).not.toContainText(/draft|before launch|must be (reviewed|confirmed)|pending|before this policy/i);
+  }
+  await page.goto('/privacy');
+  for (const text of ['Zoho Mail', '12 months', '30 days', 'Automation Planner']) await expect(page.locator('main')).toContainText(text);
+  await page.goto('/terms');
+  await expect(page.locator('main')).toContainText('laws of India');
+});
