@@ -1049,3 +1049,49 @@ footer {
     box-shadow: none;
   }
 }
+
+/* Status labels: simulation, demonstrated in prototype, not fully verified */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.badge.is-prototype {
+  background: #dfeafb;
+  color: #184ca9;
+}
+.badge.is-optional {
+  background: #ffe9b8;
+  color: #5c3900;
+}
+.service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.service-card p {
+  margin-bottom: 16px;
+}
+.service-card .badge {
+  margin: auto 0 18px;
+}
+.service-card .card-tag {
+  width: 100%;
+}
+.proto-note {
+  max-width: 760px;
+  margin: 26px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.proto-note a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

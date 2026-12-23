@@ -142,20 +142,35 @@ test('homepage links to the solar page, and search engines can index it', async 
   expect(await (await request.get('/sitemap.xml')).text()).toContain('https://dhanjoro.com/solar-automation<');
 });
 
-test('every demo is labelled a simulation and untested features are marked optional', async ({ page }) => {
+test('demos are labelled as simulations with an honest status', async ({ page }) => {
   await open(page);
-  for (const [index, tab] of ['Qualify an inquiry', 'Book a survey', 'Follow up a quote'].entries()) {
+  for (const [index, [tab, badges]] of [
+    ['Qualify an inquiry', ['Simulation 1 of 3', 'Demonstrated in prototype']],
+    ['Book a survey', ['Simulation 2 of 3', 'Booking demonstrated in prototype', 'Reminders not fully verified']],
+    ['Follow up a quote', ['Simulation 3 of 3', 'Optional, not fully verified']],
+  ].entries()) {
     const button = page.getByRole('tab', { name: tab });
     await expect(button).toContainText(`Simulation ${index + 1}`);
     await button.click();
     const sim = page.getByRole('tabpanel');
-    await expect(sim.locator('.badge').first()).toHaveText(`Simulation ${index + 1} of 3`);
+    await expect(sim.locator('.badge')).toHaveText(badges);
     await expect(sim.locator('.sim-bar')).toContainText('Simulation. No messages are sent.');
-    await expect(sim.locator('.sim-live')).toContainText('optional integration');
-    await expect(sim.locator('.badge.is-optional')).toHaveCount(index === 0 ? 0 : 1);
   }
-  const optional = page.locator('.offer-grid > div').filter({ hasText: 'Optional integrations' });
-  for (const feature of ['Live inquiry assistant', 'CRM connection', 'Survey scheduling', 'Quote follow-up']) {
-    await expect(optional.getByRole('heading', { name: feature })).toBeVisible();
+});
+
+test('capabilities are split into demonstrated and not fully verified', async ({ page }) => {
+  await open(page);
+  const prototype = page.locator('#prototype');
+  await expect(prototype).toContainText('not a production guarantee');
+  await expect(prototype.getByRole('heading', { level: 3 })).toHaveText(['WhatsApp AI inquiries', 'Lead qualification',
+    'Google Sheets CRM', 'Callback assignment', 'Google Calendar booking', 'Owner dashboard']);
+  const unverified = page.locator('.offer-grid > div').filter({ hasText: 'Optional, not fully verified' });
+  await expect(unverified.getByRole('heading', { level: 4 })).toHaveText(['Follow-up delivery', 'Quote automation', 'AI calling', 'After-sales support']);
+
+  await page.goto('/');
+  await expect(page.locator('#services')).toContainText('not a production guarantee');
+  for (const card of await page.locator('.service-card').all()) {
+    const followUps = (await card.locator('h3').textContent()) === 'Automated Follow-ups';
+    await expect(card.locator('.badge')).toHaveText(followUps ? 'Optional, not fully verified' : 'Demonstrated in prototype');
   }
 });
