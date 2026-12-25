@@ -466,12 +466,16 @@
 
 @media (max-width: 359px) {
   .wf-card-top {
-    gap: 5px;
+    gap: 3px;
     white-space: nowrap;
+  }
+  .wf-card .wf-card-top svg {
+    width: 14px;
+    height: 14px;
   }
   .wf-grip {
     margin-right: -8px;
-    width: 26px;
-    padding-inline: 7px;
+    width: 24px;
+    padding-inline: 6px;
   }
 }
