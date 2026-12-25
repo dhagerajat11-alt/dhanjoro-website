@@ -90,6 +90,7 @@ test('Neel appears once, in the planner, as a small image', async ({ page }) => 
 });
 
 test('every planner combination gives a complete, honest brief', async ({ page }) => {
+  test.slow(); // 4,200 combinations; WebKit needs more than 30 seconds on GitHub
   await page.goto('/');
   const outcome = await page.evaluate(() => {
     const form = document.querySelector('.plan-form');

@@ -67,7 +67,7 @@ test('the header stays at the top while scrolling and does not cover a linked se
     await expect.poll(() => page.evaluate(() => {
       const bar = document.querySelector('.topbar').getBoundingClientRect();
       const heading = document.querySelector('#approach h2').getBoundingClientRect();
-      return bar.top === 0 && heading.top > bar.bottom;
+      return bar.top === 0 && heading.top > bar.bottom && heading.top - bar.bottom < 200;
     }), `${width}px`).toBe(true);
   }
 });

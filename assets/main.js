@@ -111,6 +111,23 @@ for (const [type, href] of Object.entries(contacts)) {
 }
 document.querySelectorAll('.wa-number').forEach(element => { element.hidden = !contacts.whatsapp; });
 document.querySelectorAll('[data-year]').forEach(element => { element.textContent = new Date().getFullYear(); });
+/* A link to a section can land early, while the planner and fonts above it are still
+   changing the page height. Safari does not correct that, so line the section up again
+   until the page settles or the visitor takes over. */
+if (window.location.hash.length > 1) {
+  const align = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  const watcher = new ResizeObserver(align);
+  const stop = () => watcher.disconnect();
+  watcher.observe(document.body);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(type, stop, { once: true, passive: true });
+  }
+  window.addEventListener('load', () => {
+    requestAnimationFrame(align);
+    setTimeout(stop, 2000);
+  }, { once: true });
+}
+
 /* Homepage hero: six connected steps. WhatsApp flows into the hub, every other
    step flows out. Hovering previews a step; selecting one pauses on it. */
 (() => {
