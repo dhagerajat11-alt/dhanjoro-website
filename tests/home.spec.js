@@ -147,7 +147,8 @@ test('the workflow updates with every choice', async ({ page }) => {
   await expect(page.locator('.planner [data-wf="title"]')).toHaveText('Solar automation');
   expect(await cardIds(page)).toEqual(['whatsapp', 'website', 'record', 'reply', 'book', 'team']);
   const requests = [];
-  page.on('request', request => requests.push(request.url()));
+  // Browsers may fetch the tab icon late; that is not the demo sending anything.
+  page.on('request', request => { if (!/favicon|apple-touch-icon/.test(request.url())) requests.push(request.url()); });
   await option(page, 'Healthcare').check();
   await option(page, 'Email').check();
   await option(page, 'Website').uncheck();

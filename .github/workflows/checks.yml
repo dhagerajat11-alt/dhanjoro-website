@@ -11,6 +11,10 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +29,9 @@ jobs:
         run: python3 scripts/validate.py
       - name: Install test tools
         working-directory: tests
-        run: npm ci && npx playwright install --with-deps chromium
+        run: npm ci && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Browser tests
         working-directory: tests
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: npm test

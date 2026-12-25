@@ -33,6 +33,8 @@ test.describe('hosting behaviour', () => {
     const headers = (await request.get('/')).headers();
     expect(headers['content-security-policy']).toContain("default-src 'none'");
     expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['strict-transport-security']).toContain('max-age=');
+    expect((await request.get('/assets/brand/share.jpg')).headers()['content-type']).toBe('image/jpeg');
   });
 });
 
@@ -46,6 +48,7 @@ for (const path of pages) {
         if (message.type() === 'error' && !message.text().includes('status of 404')) errors.push(message.text());
       });
       await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // measure final colours, not a fade
       await page.goto(path);
 
       const layout = await page.evaluate(() => {

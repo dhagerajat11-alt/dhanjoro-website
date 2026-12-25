@@ -103,7 +103,7 @@ test('resizing with a menu open leaves nothing stuck open', async ({ page }) => 
 });
 
 test.describe('on a touch screen', () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 } });
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
   test('one tap opens a dropdown and a second tap closes it', async ({ page }) => {
     await page.goto('/');
     await trigger(page, 'Services').tap();

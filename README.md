@@ -47,6 +47,6 @@ Loading anything from another domain (analytics, booking widgets, fonts) needs a
 
 ## Outstanding decisions
 
-- Privacy policy and terms: set the effective date in both pages and remove `noindex` on the day of publication. Keep the stated 12-month retention and 30-day reply times true.
-- Whether Cloudflare Web Analytics should stay enabled. The draft policy discloses it.
+- Privacy policy and terms: on the day of publication run `python3 scripts/launch.py`. It sets the effective date, removes `noindex` and adds both pages to the sitemap. Keep the stated 12-month retention and 30-day reply times true.
+- Whether Cloudflare Web Analytics should stay enabled. The policy discloses it.
 - WhatsApp: the number is configured. Before sending automated messages, set up opt-in, opt-out and human handoff in line with current Meta rules.

@@ -60,6 +60,8 @@ test('workflow definitions are consistent', async ({ page }) => {
 
 test('dragging a card moves its arrows and Reset restores the layout', async ({ page }) => {
   await open(page);
+  // Keep the whole drag inside the window; Firefox automation reports false positions outside it.
+  await page.locator('.wf-plane').evaluate(node => node.scrollIntoView({ block: 'center' }));
   await expectLinksAttached(page);
   const before = await card(page, 'reply').boundingBox();
   const [joined, separate] = [await path(page, 0), await path(page, 6)];
@@ -119,7 +121,8 @@ for (const [demo, scenario, statuses] of outcomes) {
   test(`run ${demo}: ${scenario}`, async ({ page }) => {
     await open(page, { demo });
     const requests = [];
-    page.on('request', request => requests.push(request.url()));
+    // Browsers may fetch the tab icon late; that is not the demo sending anything.
+    page.on('request', request => { if (!/favicon|apple-touch-icon/.test(request.url())) requests.push(request.url()); });
     await page.getByLabel('Sample customer').selectOption(scenario);
     await runToEnd(page);
     for (const [id, status] of Object.entries(statuses)) await expect(card(page, id)).toHaveAttribute('data-status', status);
@@ -130,6 +133,15 @@ for (const [demo, scenario, statuses] of outcomes) {
     expect(requests).toEqual([]);
   });
 }
+
+test('the sample customer menu keeps its dark style in every browser', async ({ page }) => {
+  await open(page);
+  const style = await page.getByLabel('Sample customer').evaluate(node => {
+    const { appearance, backgroundColor, color } = getComputedStyle(node);
+    return { appearance, backgroundColor, color };
+  });
+  expect(style).toEqual({ appearance: 'none', backgroundColor: 'rgb(16, 37, 59)', color: 'rgb(255, 255, 255)' });
+});
 
 test('healthcare is labelled as a concept throughout', async ({ page }) => {
   await open(page, { demo: 'healthcare' });

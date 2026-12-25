@@ -915,7 +915,7 @@ footer {
   grid-template-columns: 1fr 1.8fr;
 }
 .planner .wf-details p {
-  min-height: 4.5em;
+  min-height: 5em;
 }
 .plan-summary {
   margin: 0 0 14px;
