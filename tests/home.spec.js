@@ -14,22 +14,79 @@ const useConfig = (page, config) => page.route('**/assets/config.js', route => r
   contentType: 'application/javascript', body: `window.DHANJORO_CONFIG = ${JSON.stringify(config)};`,
 }));
 
-test('hero shows the four connected systems and can be paused', async ({ page }) => {
+const activePacket = page => page.evaluate(() => {
+  const animation = document.querySelector('.trace.active + .packet').getAnimations()[0];
+  return animation && { name: animation.animationName, state: animation.playState };
+});
+
+test('hero cycles through six steps with mixed-direction flow', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/');
-  await expect(page.locator('.eco-nodes strong')).toHaveText(['WhatsApp', 'CRM', 'Calendar', 'Dashboard']);
-  const states = () => page.evaluate(() => [...new Set(document.querySelector('.ecosystem').getAnimations({ subtree: true }).map(a => a.playState))]);
-  expect(await states()).toEqual(['running']);
-  await page.getByRole('button', { name: 'Pause animation' }).click();
-  expect(await states()).toEqual(['paused']);
-  await page.getByRole('button', { name: 'Play animation' }).click();
-  expect(await states()).toEqual(['running']);
+  const steps = page.locator('.satellite');
+  await expect(steps).toHaveText(['WhatsApp', 'AI Agent', 'CRM', 'Calendar', 'Follow-up', 'Dashboard']);
+  await expect(page.locator('[data-mode], .preview-mode')).toHaveCount(0);
+  const titles = new Set();
+  for (let i = 0; i < 6; i += 1) {
+    await expect(steps.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.step')).toHaveText(`0${i + 1} / 06`);
+    expect(await activePacket(page)).toEqual({ name: i === 0 ? 'flow-in' : 'flow-out', state: 'running' });
+    titles.add(await page.locator('.event-now strong').textContent());
+    await page.clock.runFor(3850);
+  }
+  expect(titles.size).toBe(6);
+  await expect(steps.first()).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the moving dot travels towards the hub for WhatsApp and away from it otherwise', async ({ page }) => {
+  await page.goto('/');
+  for (const [index, inward] of [[0, true], [1, false], [3, false], [5, false]]) {
+    await page.locator('.satellite').nth(index).click();
+    const [early, late] = await page.evaluate(() => {
+      const packet = document.querySelector('.trace.active + .packet');
+      const animation = packet.getAnimations()[0];
+      const hub = document.querySelector('.hub').getBoundingClientRect();
+      return [500, 1300].map(time => {
+        animation.currentTime = time;
+        const dot = packet.getBoundingClientRect();
+        return Math.hypot(dot.x + dot.width / 2 - hub.x - hub.width / 2, dot.y + dot.height / 2 - hub.y - hub.height / 2);
+      });
+    });
+    expect(late < early, `step ${index + 1}`).toBe(inward);
+  }
+});
+
+test('hero steps can be previewed, selected, paused and resumed', async ({ page }) => {
+  await page.goto('/');
+  const [whatsapp, crm] = [page.locator('.satellite').nth(0), page.locator('.satellite').nth(2)];
+  await crm.hover();
+  await expect(page.locator('.event-now strong')).toHaveText('Lead saved in the CRM');
+  await page.mouse.move(5, 500);
+  await expect(whatsapp).toHaveAttribute('aria-pressed', 'true');
+  await crm.focus();
+  await page.keyboard.press('Enter');
+  await expect(crm).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.event-now')).toHaveAttribute('aria-live', 'polite');
+  expect((await activePacket(page)).state).toBe('paused');
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  expect((await activePacket(page)).state).toBe('running');
+  await page.getByRole('button', { name: 'Pause demo' }).click();
+  expect((await activePacket(page)).state).toBe('paused');
 });
 
 test('hero does not animate when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.eco-toggle')).toBeHidden();
-  expect(await page.evaluate(() => document.querySelector('.ecosystem').getAnimations({ subtree: true }).length)).toBe(0);
+  await expect(page.getByRole('button', { name: 'Play demo' })).toBeVisible();
+  expect(await page.evaluate(() => document.querySelector('.journey').getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test('Neel appears once, in the planner, as a small image', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('img[src*="neel"]')).toHaveCount(1);
+  const neel = page.locator('#planner .neel img');
+  await neel.scrollIntoViewIfNeeded();
+  expect(await neel.evaluate(image => image.complete && image.naturalWidth)).toBe(240);
+  expect((await (await page.request.get('/assets/neel/neel-guide.webp')).body()).length).toBeLessThan(20000);
 });
 
 test('every planner combination gives a complete, honest brief', async ({ page }) => {
@@ -152,7 +209,8 @@ test('the planner canvas runs, drags and resets', async ({ page }) => {
 
 test('only configured contact options are offered', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.plan-actions a')).toHaveText(['Request a consultation', 'Try the solar simulations']);
+  await expect(page.locator('.plan-actions a')).toHaveText(['Request a consultation', 'Send on WhatsApp', 'Try the solar simulations']);
+  await expect(page.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/919316246575\?text=/);
   await expect(page.locator('.plan-actions .button')).toHaveAttribute('href', /^mailto:hello@dhanjoro\.com\?subject=Consultation%20request/);
   await expect(page.locator('[data-contact="booking"]')).toBeHidden();
 });
@@ -179,8 +237,8 @@ for (const [path, width] of ['/', '/interactive-demos', '/solar-automation'].fla
   test(`header CTA opens the planner from ${path} at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(path);
-    if (width === 320) await page.locator('.menu-toggle').click();
-    const cta = page.getByRole('link', { name: 'Design Your Automation' });
+    if (width === 320) await page.locator('.top-open').click();
+    const cta = page.locator('.topbar').getByRole('link', { name: 'Plan your automation' });
     await expect(cta).toHaveCount(1);
     expect((await cta.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await cta.click();
@@ -224,13 +282,16 @@ for (const width of [320, 768, 960, 1024, 1280]) {
           if (hit) { found.push(`arrow ${index} crosses ${hit.dataset.step}`); break; }
         }
       });
-      // Hero cards and the centre circle must not collide.
-      const hub = box(document.querySelector('.eco-hub'));
-      const [x, y, radius] = [hub.left + hub.width / 2, hub.top + hub.height / 2, hub.width / 2];
-      for (const node of document.querySelectorAll('.eco-nodes li')) {
-        const b = box(node);
-        if (Math.hypot(x - Math.min(Math.max(x, b.left), b.right), y - Math.min(Math.max(y, b.top), b.bottom)) < radius) found.push('hero collision');
-      }
+      // Hero steps must not collide with each other or the hub, and labels must fit.
+      const nodes = [...document.querySelectorAll('.hub, .satellite')];
+      nodes.forEach((node, index) => {
+        const a = box(node);
+        if (node.scrollWidth > node.clientWidth + 1) found.push(`${node.textContent} text cut`);
+        for (const other of nodes.slice(index + 1)) {
+          const b = box(other);
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) found.push('hero collision');
+        }
+      });
       return found;
     });
     expect(problems).toEqual([]);

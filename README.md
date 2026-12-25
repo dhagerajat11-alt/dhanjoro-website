@@ -11,7 +11,8 @@ Static website for DHANJORO, an India-based AI automation agency: plain HTML, CS
 - `interactive-demos.html`, `assets/workflow-canvas.js`, `assets/workflow-canvas.css`: the demo hub and its reusable canvas.
 - `assets/workflows.js`: one data entry per industry demo. Add an entry here to add a demo; the format is documented at the top of the file, and tests check every entry. Also update the industry list on the page.
 - `assets/planner.js`: the homepage Automation Planner. It turns choices into a workflow for `workflow-canvas.js`. Its rules mark each capability as demonstrated or needing testing; keep them true.
-- `assets/config.js`: public contact settings. `whatsapp` takes the country code and number, digits only. While it is blank, the site shows an availability message instead of a broken link. The email address is also written in the HTML for visitors without JavaScript, so change both.
+- `assets/config.js`: public contact settings. `whatsapp` takes the country code and number, digits only. While it is blank, the site shows an availability message instead of a broken link. The email address and WhatsApp number are also written in the HTML for visitors without JavaScript, so change both.
+- `assets/brand/`, `assets/fonts/`, `assets/neel/`: official logo files, a Latin subset of Inter (SIL Open Font License) and the Neel illustration. Colours are variables at the top of `assets/styles.css`; use mint on navy only, never on white.
 - `assets/styles.css`, `assets/main.js`: styles, mobile menu, contact links and copyright year.
 - `_headers`, `_redirects`: Cloudflare Pages response headers, and rules that keep project files off the public site.
 - `scripts/`, `tests/`: development checks only.
@@ -48,4 +49,4 @@ Loading anything from another domain (analytics, booking widgets, fonts) needs a
 
 - Privacy policy and terms: set the effective date in both pages and remove `noindex` on the day of publication. Keep the stated 12-month retention and 30-day reply times true.
 - Whether Cloudflare Web Analytics should stay enabled. The draft policy discloses it.
-- A WhatsApp Business number, with opt-in, opt-out and human handoff in line with current Meta rules.
+- WhatsApp: the number is configured. Before sending automated messages, set up opt-in, opt-out and human handoff in line with current Meta rules.

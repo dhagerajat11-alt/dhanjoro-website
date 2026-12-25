@@ -116,7 +116,7 @@
     const add = (className, text, href, external) => {
       const link = element('a', className, text);
       link.href = href;
-      if (external) link.rel = 'noopener noreferrer';
+      if (external) Object.assign(link, { target: '_blank', rel: 'noopener noreferrer' });
       actions.append(link);
     };
     if (contacts.email) add('button', 'Request a consultation', `${contacts.email}?subject=${encodeURIComponent(`Consultation request: ${industry.name} automation`)}&body=${encodeURIComponent(request)}`);

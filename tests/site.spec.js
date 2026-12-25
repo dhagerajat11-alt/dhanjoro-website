@@ -8,7 +8,8 @@ test.describe('hosting behaviour', () => {
   test('existing URLs keep working', async ({ request }) => {
     for (const path of ['/', '/index.html', '/privacy.html', '/privacy', '/terms.html', '/terms',
       '/interactive-demos.html', '/interactive-demos', '/solar-automation.html', '/solar-automation',
-      '/robots.txt', '/sitemap.xml', '/assets/config.js', '/assets/dhanjoro-favicon.svg']) {
+      '/robots.txt', '/sitemap.xml', '/assets/config.js', '/assets/dhanjoro-favicon.svg', '/assets/brand/favicon.ico',
+      '/assets/brand/apple-touch-icon.png', '/assets/fonts/inter-latin.woff2']) {
       expect((await request.get(path)).status(), path).toBe(200);
     }
   });
@@ -36,7 +37,7 @@ test.describe('hosting behaviour', () => {
 });
 
 for (const path of pages) {
-  for (const width of [320, 375, 480, 768, 1024, 1440]) {
+  for (const width of [320, 375, 480, 640, 768, 861, 960, 1024, 1280, 1440, 1920]) {
     test(`${path} at ${width}px: layout, readability, accessibility`, async ({ page }) => {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -74,25 +75,32 @@ for (const path of pages) {
 test('mobile menu opens, navigates and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
-  const toggle = page.locator('.menu-toggle');
+  const toggle = page.locator('.top-open');
   const navigation = page.locator('#navigation');
   await expect(navigation).toBeHidden();
   await toggle.click();
   await expect(navigation).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  for (const link of await navigation.locator('a').all()) {
+  const services = navigation.getByRole('button', { name: 'Services' });
+  await services.click();
+  await expect(services).toHaveAttribute('aria-expanded', 'true');
+  for (const link of await navigation.locator('a:visible, button:visible').all()) {
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
+  await page.keyboard.press('Escape');
+  await expect(services).toHaveAttribute('aria-expanded', 'false');
+  await expect(services).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(navigation).toBeHidden();
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await navigation.getByText('Services').click();
+  await services.click();
+  await navigation.getByRole('link', { name: 'All services' }).click();
   await expect(page).toHaveURL(/#services$/);
   await expect(navigation).toBeHidden();
 });
 
-test('contact links use the configured email; WhatsApp stays honest until set', async ({ page }) => {
+test('contact links use the configured email and WhatsApp number', async ({ page }) => {
   for (const path of ['/', '/interactive-demos', '/solar-automation', '/privacy', '/terms']) {
     await page.goto(path);
     const links = page.locator('[data-contact="email"], [data-email-action]');
@@ -101,7 +109,23 @@ test('contact links use the configured email; WhatsApp stays honest until set', 
   }
   await expect(page.getByText(`email ${EMAIL}. This website`)).toBeVisible();
   await page.goto('/');
+  for (const path of ['/', '/interactive-demos', '/solar-automation']) {
+    await page.goto(path);
+    const link = page.locator('[data-contact="whatsapp"]');
+    await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\/919316246575\?text=Hello%20DHANJORO/);
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(page.getByText('+91 93162 46575')).toBeVisible();
+    await expect(page.locator('[data-placeholder="whatsapp"]')).toBeHidden();
+  }
+});
+
+test('without a WhatsApp number the site says so instead of linking', async ({ page }) => {
+  await page.route('**/assets/config.js', route => route.fulfill({
+    contentType: 'application/javascript', body: "window.DHANJORO_CONFIG = { email: 'test@example.com', whatsapp: '' };",
+  }));
+  await page.goto('/');
   await expect(page.locator('[data-contact="whatsapp"]')).toBeHidden();
+  await expect(page.locator('.wa-number')).toBeHidden();
   await expect(page.locator('[data-placeholder="whatsapp"]')).toBeVisible();
 });
 
@@ -120,9 +144,11 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
   test('navigation and email remain usable', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.menu-toggle')).toBeHidden();
-    await expect(page.locator('#navigation a').first()).toBeVisible();
+    await expect(page.locator('.top-open')).toBeHidden();
+    await expect(page.locator('.control')).toBeHidden();
+    for (const link of await page.locator('#navigation a').all()) await expect(link).toBeVisible();
     await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', `mailto:${EMAIL}`);
+    await expect(page.locator('[data-contact="whatsapp"]')).toHaveAttribute('href', 'https://wa.me/919316246575');
   });
 });
 

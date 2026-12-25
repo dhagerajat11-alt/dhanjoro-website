@@ -1,7 +1,7 @@
 /* Interactive workflow canvas. Shared brand styles live in styles.css. */
 .demo-hero {
   padding: 64px 0 56px;
-  background: #fafbfd;
+  background: #f3f6f8;
 }
 .demo-hero h1 {
   font-size: clamp(38px, 4vw, 56px);
@@ -15,7 +15,7 @@
 }
 .demo-stage {
   padding-top: 0;
-  background: #fafbfd;
+  background: #f3f6f8;
 }
 .wf-notice {
   margin: 0 0 20px;
@@ -39,7 +39,7 @@
   border-radius: 10px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 18px 50px #112f4e14;
+  box-shadow: 0 18px 50px #0b173014;
 }
 .wf-toolbar {
   display: flex;
@@ -66,15 +66,15 @@
   display: block;
   margin-bottom: 4px;
   font-size: 13px;
-  color: #b3c4d6;
+  color: #d5dce4;
 }
 .wf-toolbar select {
   min-height: 44px;
   max-width: 100%;
   padding: 8px 12px;
-  border: 1px solid #54687d;
+  border: 1px solid #9bdece;
   border-radius: 6px;
-  background: #14283d;
+  background: #10253b;
   color: #fff;
   font: inherit;
   font-size: 15px;
@@ -87,7 +87,7 @@
 .wf-picker button,
 .wf-move button {
   min-height: 44px;
-  border: 1px solid #b4c0cd;
+  border: 1px solid #d5dce4;
   border-radius: 6px;
   background: #fff;
   color: var(--text);
@@ -100,12 +100,12 @@
 }
 .wf-actions .wf-run {
   min-width: 148px;
-  background: var(--blue);
-  border-color: #6b98ea;
+  background: var(--emerald);
+  border-color: #1fc79a;
   color: #fff;
 }
 .wf-actions .wf-run:hover:not(:disabled) {
-  background: #184ca9;
+  background: #006954;
 }
 .wf-run:disabled {
   cursor: default;
@@ -116,7 +116,7 @@
   color: #fff;
 }
 .wf-toolbar :focus-visible {
-  outline: 3px solid #a8c9ff;
+  outline: 3px solid #1fc79a;
   outline-offset: 2px;
 }
 
@@ -125,7 +125,7 @@
   position: relative;
   height: 470px;
   overflow: hidden;
-  background: #f3f6fa radial-gradient(#cfd9e4 1px, transparent 1.2px) 0 0 / 22px 22px;
+  background: #f3f6f8 radial-gradient(#d5dce4 1px, transparent 1.2px) 0 0 / 22px 22px;
   border-bottom: 1px solid var(--line);
 }
 [data-layout='tall'] .wf-plane {
@@ -140,22 +140,22 @@
 }
 .wf-link {
   fill: none;
-  stroke: #8497ab;
+  stroke: #55617a;
   stroke-width: 2;
 }
 .wf-link.is-tentative {
   stroke-dasharray: 6 5;
 }
 .wf-link[data-state='active'] {
-  stroke: var(--blue);
+  stroke: var(--emerald);
   stroke-width: 2.5;
 }
 #wf-arrow path {
-  fill: #8497ab;
+  fill: #55617a;
 }
 #wf-arrow-active path,
 .wf-token {
-  fill: var(--blue);
+  fill: var(--emerald);
 }
 .wf-token {
   stroke: #fff;
@@ -169,7 +169,7 @@
   width: min(17%, 184px);
   min-height: 120px;
   padding: 12px;
-  border: 1px solid #c2cedb;
+  border: 1px solid #d5dce4;
   border-radius: 9px;
   background: #fff;
   color: var(--text);
@@ -186,7 +186,7 @@
   padding: 10px;
 }
 .wf-card:hover {
-  border-color: var(--blue);
+  border-color: var(--emerald);
 }
 .wf-card.is-tentative {
   border-style: dashed;
@@ -194,19 +194,19 @@
 .wf-card.is-dragging {
   z-index: 2;
   cursor: grabbing;
-  box-shadow: 0 14px 30px #112f4e33;
+  box-shadow: 0 14px 30px #0b173033;
 }
 .wf-card:focus-visible {
   z-index: 2;
-  outline: 3px solid #397ce2;
+  outline: 3px solid #00856a;
   outline-offset: 2px;
 }
 .wf-card[aria-pressed='true'] {
   border-color: var(--navy);
 }
 .wf-card[data-status='running'] {
-  border: 1px solid var(--blue);
-  box-shadow: 0 0 0 4px #255fca33;
+  border: 1px solid var(--emerald);
+  box-shadow: 0 0 0 4px #00856a33;
 }
 .wf-card-top {
   display: flex;
@@ -218,14 +218,14 @@
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--blue);
+  stroke: var(--emerald);
   stroke-width: 1.6;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .wf-kind {
   font-size: 12px;
-  color: #536578;
+  color: #55617a;
 }
 .wf-grip {
   flex: none;
@@ -233,7 +233,7 @@
   height: 32px;
   margin: -8px -8px -8px auto;
   padding: 7px 10px;
-  background: radial-gradient(circle, #7c8fa3 1.4px, transparent 1.8px) 0 0 / 6px 6px content-box content-box;
+  background: radial-gradient(circle, #55617a 1.4px, transparent 1.8px) 0 0 / 6px 6px content-box content-box;
   touch-action: none;
 }
 .wf-title {
@@ -247,17 +247,17 @@
   gap: 6px;
   margin-top: auto;
   font-size: 13px;
-  color: #536578;
+  color: #55617a;
 }
 .wf-card[data-status='running'] .wf-status {
-  color: var(--blue);
+  color: var(--emerald);
   font-weight: 600;
 }
 .wf-card[data-status='running'] .wf-status-icon {
   animation: wf-pulse 0.5s ease-in-out infinite alternate;
 }
 .wf-card[data-status='done'] .wf-status {
-  color: #1c6b4a;
+  color: #006954;
   font-weight: 600;
 }
 .wf-card[data-status='person'] .wf-status {
@@ -325,12 +325,12 @@
   overflow-y: auto;
   border-radius: 7px;
   background: var(--navy);
-  color: #e6edf5;
+  color: #f3f6f8;
   font-size: 14px;
   line-height: 1.5;
 }
 .wf-log:focus-visible {
-  outline: 3px solid #397ce2;
+  outline: 3px solid #00856a;
   outline-offset: 2px;
 }
 .wf-log p {
@@ -342,14 +342,14 @@
 }
 .wf-log .is-empty {
   display: block;
-  color: #b3c4d6;
+  color: #d5dce4;
 }
 .wf-log time {
-  color: #a9c9f4;
+  color: #1fc79a;
   font-variant-numeric: tabular-nums;
 }
 .wf-log .is-skipped {
-  color: #b3c4d6;
+  color: #d5dce4;
 }
 .wf-log .is-person strong {
   color: #ffd58a;
@@ -370,10 +370,10 @@
   max-width: 560px;
   margin: 4px 0 0;
   font-size: 14px;
-  color: #b3c4d6;
+  color: #d5dce4;
 }
 .wf-log .is-outcome strong {
-  color: #9fe0c2;
+  color: #1fc79a;
 }
 .wf-measure {
   padding: 20px 22px 22px;
@@ -409,13 +409,13 @@
   font-size: 15px;
 }
 .demo-list a {
-  color: var(--blue);
+  color: var(--emerald);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .badge.is-planned {
-  background: #e8edf3;
-  color: #46566a;
+  background: #f3f6f8;
+  color: #55617a;
 }
 
 @media (max-width: 760px) {
@@ -455,4 +455,23 @@
 }
 .wf-card.is-new {
   animation: wf-enter 0.3s ease-out;
+}
+
+/* Reserve room for the longest step description, so selecting a card moves nothing. */
+@media (max-width: 374px), (min-width: 700px) and (max-width: 899px) {
+  .wf-details p {
+    min-height: 7em;
+  }
+}
+
+@media (max-width: 359px) {
+  .wf-card-top {
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .wf-grip {
+    margin-right: -8px;
+    width: 26px;
+    padding-inline: 7px;
+  }
 }

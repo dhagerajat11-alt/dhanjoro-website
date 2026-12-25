@@ -247,7 +247,8 @@ test('the demo hub is labelled, multi-industry and linked from the navigation', 
     await page.goto(from);
     const navigation = page.locator('#navigation');
     await expect(navigation.getByRole('link', { name: 'Solar', exact: true })).toHaveCount(0);
-    await navigation.getByRole('link', { name: 'Interactive Demos' }).click();
+    await navigation.getByRole('button', { name: 'Demos' }).click();
+    await navigation.getByRole('link', { name: 'Interactive demos' }).click();
     await expect(page).toHaveURL(/\/interactive-demos$/);
   }
   await expect(page.locator('.wf-notice')).toContainText('This is a simulation');
@@ -263,18 +264,4 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.wf-fallback').first()).toBeVisible();
     await expect(page.locator('.wf-app')).toBeHidden();
   });
-});
-
-test('the header stays on one line at every width where its links are shown', async ({ page }) => {
-  await page.goto(PATH);
-  for (const width of [1101, 1240, 1241, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
-    const { brandRight, navLeft, heights } = await page.evaluate(() => ({
-      brandRight: document.querySelector('.site-header .brand').getBoundingClientRect().right,
-      navLeft: document.querySelector('#navigation').getBoundingClientRect().left,
-      heights: [...document.querySelectorAll('#navigation a')].map(link => link.getBoundingClientRect().height),
-    }));
-    expect(navLeft - brandRight, `${width}px`).toBeGreaterThan(12);
-    expect(Math.max(...heights), `${width}px`).toBeLessThan(56);
-  }
 });
