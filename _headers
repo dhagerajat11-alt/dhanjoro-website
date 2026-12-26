@@ -1,0 +1,13 @@
+# static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+# Files that rarely change. Give a replacement a new name, or visitors may see the old one for a month.
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/brand/*
+  Cache-Control: public, max-age=2592000
+/assets/neel/*
+  Cache-Control: public, max-age=2592000

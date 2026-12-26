@@ -1,0 +1,8 @@
+# Cloudflare Pages publishes the repository root, so keep project files off the
+# public site. Redirects apply before files are served; the target does not
+# exist on purpose, so visitors get the 404 page.
+/README.md /not-found 302
+/.gitignore /not-found 302
+/.github/* /not-found 302
+/scripts/* /not-found 302
+/tests/* /not-found 302

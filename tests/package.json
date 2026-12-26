@@ -1,0 +1,13 @@
+{
+  "name": "dhanjoro-website-tests",
+  "private": true,
+  "description": "Development-only checks. The website itself has no dependencies or build step.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "wrangler": "4.177.0"
+  }
+}

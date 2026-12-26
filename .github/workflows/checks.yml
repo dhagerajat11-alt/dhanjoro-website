@@ -1,0 +1,37 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [preview, 'claude/**']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Check JavaScript syntax
+        run: for file in assets/*.js; do node --check "$file" || exit 1; done
+      - name: Validate site structure
+        run: python3 scripts/validate.py
+      - name: Install test tools
+        working-directory: tests
+        run: npm ci && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser tests
+        working-directory: tests
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm test
