@@ -6,7 +6,7 @@ Static website for DHANJORO, an India-based AI automation agency: plain HTML, CS
 
 ## Files
 
-- `index.html`, `privacy.html`, `terms.html`, `404.html`: pages. The privacy policy and terms stay marked `noindex` until published.
+- `index.html`, `privacy.html`, `terms.html`, `404.html`: pages. When the privacy policy or terms change, update the effective date on the page.
 - `solar-automation.html`, `assets/solar.js`, `assets/solar.css`: solar page and its scripted simulations. They use sample data only and send or store nothing; keep the on-page disclaimer accurate if that changes. Routing rules are in `routeFor`.
 - `interactive-demos.html`, `assets/workflow-canvas.js`, `assets/workflow-canvas.css`: the demo hub and its reusable canvas.
 - `assets/workflows.js`: one data entry per industry demo. Add an entry here to add a demo; the format is documented at the top of the file, and tests check every entry. Also update the industry list on the page.
@@ -47,6 +47,7 @@ Loading anything from another domain (analytics, booking widgets, fonts) needs a
 
 ## Outstanding decisions
 
-- Privacy policy and terms: on the day of publication run `python3 scripts/launch.py`. It sets the effective date, removes `noindex` and adds both pages to the sitemap. Keep the stated 12-month retention and 30-day reply times true.
+- Solar is labelled a working prototype undergoing live validation. Change that wording only when the validation is finished.
+- Privacy policy and terms: in effect since 26 December 2026. Keep the stated 12-month retention and 30-day reply times true.
 - Whether Cloudflare Web Analytics should stay enabled. The policy discloses it.
 - WhatsApp: the number is configured. Before sending automated messages, set up opt-in, opt-out and human handoff in line with current Meta rules.

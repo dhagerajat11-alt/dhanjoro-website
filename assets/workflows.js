@@ -20,7 +20,7 @@ window.DHANJORO_WORKFLOWS = {
     name: 'Solar',
     title: 'Solar inquiry to site survey',
     label: 'Simulation',
-    note: 'A simplified version of the steps demonstrated in our solar prototype.',
+    note: 'A simplified version of our working solar prototype, which is undergoing live validation.',
     measure: ['Time to first reply', 'Inquiries with complete details', 'Time from inquiry to survey', 'Callbacks still open'],
     steps: [
       { id: 'inquiry', title: 'WhatsApp inquiry', kind: 'message', stage: 'prototype', wide: [0, 0.5], tall: [0, 0], about: 'A customer sends a message about solar. This starts the workflow.' },

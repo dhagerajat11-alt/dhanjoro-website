@@ -162,6 +162,8 @@ test('capabilities are split into demonstrated and not fully verified', async ({
   await open(page);
   const prototype = page.locator('#prototype');
   await expect(prototype).toContainText('not a production guarantee');
+  await expect(page.locator('.solar-hero .badge')).toHaveText('Working prototype, undergoing live validation');
+  await expect(prototype).toContainText('undergoing live validation');
   await expect(prototype.getByRole('heading', { level: 3 })).toHaveText(['WhatsApp AI inquiries', 'Lead qualification',
     'Google Sheets CRM', 'Callback assignment', 'Google Calendar booking', 'Owner dashboard']);
   const unverified = page.locator('.offer-grid > div').filter({ hasText: 'Optional, not fully verified' });
@@ -169,6 +171,7 @@ test('capabilities are split into demonstrated and not fully verified', async ({
 
   await page.goto('/');
   await expect(page.locator('#services')).toContainText('not a production guarantee');
+  await expect(page.locator('#services')).toContainText('undergoing live validation');
   for (const card of await page.locator('.service-card').all()) {
     const followUps = (await card.locator('h3').textContent()) === 'Automated Follow-ups';
     await expect(card.locator('.badge')).toHaveText(followUps ? 'Optional, not fully verified' : 'Demonstrated in prototype');
