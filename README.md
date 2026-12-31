@@ -12,6 +12,7 @@ Static website for DHANJORO, an India-based AI automation agency: plain HTML, CS
 - `assets/workflows.js`: one data entry per industry demo. Add an entry here to add a demo; the format is documented at the top of the file, and tests check every entry. Also update the industry list on the page.
 - `assets/planner.js`: the homepage Automation Planner. It turns choices into a workflow for `workflow-canvas.js`. Its rules mark each capability as demonstrated or needing testing; keep them true.
 - `assets/config.js`: public contact settings. `whatsapp` takes the country code and number, digits only. While it is blank, the site shows an availability message instead of a broken link. The email address and WhatsApp number are also written in the HTML for visitors without JavaScript, so change both.
+- Social links: in the footer of every page and in `sameAs` in `index.html`; change both. Icons are from Simple Icons (CC0).
 - `assets/brand/`, `assets/fonts/`, `assets/neel/`: official logo files, a Latin subset of Inter (SIL Open Font License) and the Neel illustration. Colours are variables at the top of `assets/styles.css`; use mint on navy only, never on white.
 - `assets/styles.css`, `assets/main.js`: styles, mobile menu, contact links and copyright year.
 - `_headers`, `_redirects`: Cloudflare Pages response headers, and rules that keep project files off the public site.
