@@ -1079,6 +1079,49 @@ footer a:focus-visible {
   color: var(--mint);
   outline-color: var(--mint);
 }
+footer .footer-bottom {
+  align-items: center;
+}
+.social-links {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-bottom .social-links a {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff33;
+  border-radius: 10px;
+  color: var(--line);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.footer-bottom .social-links a:hover,
+.footer-bottom .social-links a:focus-visible {
+  border-color: var(--mint);
+  background: #1fc79a1f;
+  color: var(--mint);
+}
+.social-links svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 760px) {
+  .footer-bottom .social-links {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 390px) {
+  footer .footer-bottom {
+    align-items: flex-start;
+  }
+}
 .contact-item .wa-number {
   display: block;
   color: var(--emerald-ink);

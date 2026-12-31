@@ -165,3 +165,27 @@ test('legal pages contain no drafting notes', async ({ page }) => {
   await page.goto('/terms');
   await expect(page.locator('main')).toContainText('laws of India');
 });
+
+const SOCIAL = {
+  Instagram: 'https://www.instagram.com/dhanjoro/',
+  LinkedIn: 'https://www.linkedin.com/company/dhanjoro/',
+  Facebook: 'https://www.facebook.com/people/Dhanjoro/61598442530318/',
+};
+test('every footer links to the official social profiles', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ['/', '/interactive-demos', '/solar-automation', '/privacy', '/terms', '/no-such-page']) {
+    await page.goto(path);
+    await expect(page.locator('footer .social-links a')).toHaveCount(3);
+    for (const [name, url] of Object.entries(SOCIAL)) {
+      const link = page.getByRole('link', { name: `DHANJORO on ${name} (opens in a new tab)` });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      const box = await link.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+  await page.goto('/');
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(data.sameAs).toEqual(Object.values(SOCIAL));
+});
